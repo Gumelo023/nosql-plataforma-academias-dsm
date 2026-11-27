@@ -1,0 +1,21 @@
+# Redis (banco Chave-Valor) – reservas e check-ins
+
+SET   vagas:aula:8841 30                        # Spinning 19h, unidade Centro
+SADD  reservas:aula:8841 a3f1c9e2-57            # lista de quem reservou
+SET   prereserva:8841:a3f1c9e2-57 1 EX 300      # pré-reserva expira em 5 min
+SET   checkin:token:7Qk2 a3f1c9e2-57 EX 60      # QR Code da catraca vale 60 s
+HSET  sessao:a3f1c9e2-57 unidade UN-OSASCO-CENTRO plano PLN-ANUAL-BLACK
+EXPIRE sessao:a3f1c9e2-57 1800                  # sessão do app expira em 30 min
+
+
+# ---------- cancelamento e check-in ----------
+# cancelar reserva (devolve a vaga)
+MULTI
+SREM reservas:aula:8841 a3f1c9e2-57
+INCR vagas:aula:8841
+EXEC
+
+# check-in na catraca: valida o QR Code e confere se reservou
+GET       checkin:token:7Qk2                  # retorna a3f1c9e2-57
+SISMEMBER reservas:aula:8841 a3f1c9e2-57      # 1 = pode entrar
+SADD      presentes:aula:8841 a3f1c9e2-57

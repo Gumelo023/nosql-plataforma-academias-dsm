@@ -1,0 +1,18 @@
+Direito ao esquecimento – exclusão nos bancos do dia a dia
+(cada bloco é executado no seu banco)
+
+// MongoDB
+db.alunos.deleteOne({ _id: "a3f1c9e2-57" })
+db.treinos.deleteMany({ aluno_id: "a3f1c9e2-57" })
+
+# Redis (antes, devolver as vagas das reservas futuras com INCR)
+DEL sessao:a3f1c9e2-57
+SREM reservas:aula:9102 a3f1c9e2-57
+INCR vagas:aula:9102
+
+-- Cassandra (uma partição por mês do aluno)
+DELETE FROM academia.checkins_por_aluno
+WHERE aluno_id = 'a3f1c9e2-57' AND mes IN ('2027-01', '2027-02', '2027-03');
+
+// Neo4j
+MATCH (a:Aluno {id:'a3f1c9e2-57'}) DETACH DELETE a;
